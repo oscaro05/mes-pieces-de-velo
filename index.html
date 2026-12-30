@@ -6,13 +6,13 @@
 <title>Mes pièces de vélo</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f3;--card:#fff;--ink:#102a33;--mute:#55707a;--line:#d3dee2;--accent:#0b6e75;--on:#fff;--sun:#f2c230;--head:#0d3b45;--danger:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#eef2f3;--card:#fff;--ink:#102a33;--mute:#55707a;--line:#d3dee2;--accent:#0b6e75;--on:#fff;--sun:#f2c230;--head:#0d3b45;--danger:#b3261e;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e191e;--card:#17262d;--ink:#e8f1f3;--mute:#97adb5;--line:#2c434c;--accent:#63cbd0;--on:#07262a;--head:#123f49;--danger:#ff8a80;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0e191e;--card:#17262d;--ink:#e8f1f3;--mute:#97adb5;--line:#2c434c;--accent:#63cbd0;--on:#07262a;--head:#123f49;--danger:#ff8a80;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+body{margin:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
 main{max-width:680px;margin:auto;padding:16px}
 header{position:relative;overflow:hidden;background:var(--head);color:#fff;border-radius:20px;padding:30px 22px;min-height:150px}
 header::after{content:"";position:absolute;right:-55px;top:-25px;width:200px;height:200px;border-radius:50%;border:12px solid var(--sun);background:radial-gradient(circle,var(--sun) 0 11px,transparent 12px),repeating-conic-gradient(rgba(255,255,255,.45) 0 1deg,transparent 1deg 20deg)}
@@ -25,13 +25,13 @@ button.main{background:var(--accent);border-color:var(--accent);color:var(--on)}
 button:disabled{opacity:.5}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#f,#scan,#comp{background:var(--card);border-radius:16px;padding:16px;margin:14px 0}
-#f input,#f select,#comp input,#comp select{background:var(--bg)}
+#f,#comp,#ntfyBox,#scan,#adminLogin,#adminPanel{background:var(--card);border-radius:16px;padding:16px;margin:14px 0}
+#f input,#f select,#comp input,#comp select,#ntfyBox input,#adminLogin input,#adminPanel input,#adminPanel select{background:var(--bg)}
 .wide{grid-column:1/-1}
 label{display:grid;gap:4px;font-size:.85rem;color:var(--mute)}
 #scan{display:grid;gap:8px;border:2px dashed var(--accent)}
-.filters{display:flex;gap:8px;margin:24px 0 12px}
-.filters input{flex:1}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 12px}
+.filters input{flex:1 1 180px}
 ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 li{background:var(--card);border-radius:16px;padding:14px 16px;border-left:6px solid var(--accent)}
 .top{display:flex;justify-content:space-between;align-items:start;gap:10px}
@@ -40,7 +40,7 @@ li{background:var(--card);border-radius:16px;padding:14px 16px;border-left:6px s
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .acts button{padding:6px 13px;font-size:.9rem}
 .danger{color:var(--danger)}
-#msg{margin-top:12px;font-size:.9rem}
+.status{margin-top:12px;font-size:.9rem}
 #comp{margin-top:28px}
 h2{font:700 1.8rem/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
 #comp select{width:100%}
@@ -51,22 +51,26 @@ h2{font:700 1.8rem/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
 nav{display:flex;gap:8px;margin-top:14px}
 nav button{flex:1}
 nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
-#alert{margin-top:10px;color:var(--danger);font-weight:600}
+#alert,#short{margin-top:10px;color:var(--danger);font-weight:600}
 #notif{margin-top:14px}
-#fcat{display:none}
-.shelf{display:grid;grid-template-columns:minmax(96px,160px) minmax(0,1fr);gap:10px;align-items:start}
+.shelf{display:grid;grid-template-columns:minmax(110px,175px) minmax(0,1fr);gap:10px;align-items:start}
 #cats{display:grid;gap:6px}
 #cats button{text-align:left;font-size:.85rem;padding:8px;overflow-wrap:anywhere}
 #cats button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
-@media(max-width:480px){.shelf li{padding:10px}.shelf .top{flex-wrap:wrap}}
+.subbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.subbar button{padding:5px 10px;font-size:.82rem}
+.subbar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+@media(max-width:480px){.shelf{grid-template-columns:1fr}.shelf li{padding:10px}.shelf .top{flex-wrap:wrap}}
 #atelier{margin-top:14px}
 #vf{margin-bottom:16px}
 #vlist h2{margin:18px 0 8px;font-size:1.4rem}
 #vlist li{margin-bottom:10px}
 #of{margin-bottom:16px}
+.admin-bar{margin-top:32px;display:flex;justify-content:center}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
 <main>
@@ -74,8 +78,26 @@ nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent
 <p id="total">Chargement…</p></header>
 <nav><button type="button" id="tabInv" aria-pressed="true">Inventaire</button><button type="button" id="tabNot" aria-pressed="false">Notifications</button><button type="button" id="tabVel" aria-pressed="false">Atelier</button></nav>
 <p id="alert" role="alert"></p>
-<p id="short" role="alert" style="color:var(--danger);font-weight:600"></p>
-<section id="notif" hidden><ul id="nlist"></ul></section>
+<p id="short" role="alert"></p>
+<p id="msg" class="status" role="status"></p>
+
+<section id="notif" hidden>
+<div id="ntfyBox">
+<h2>Alertes ntfy (groupe)</h2>
+<form id="ntfyForm">
+<label class="wide">Serveur ntfy<input id="ntfyServer" value="https://ntfy.sh" required></label>
+<label class="wide">Topic secret partagé<input id="ntfyTopic" placeholder="ex: velo-atelier-9xK4mP2" required></label>
+<div class="acts wide">
+<button type="submit" class="main">Enregistrer</button>
+<button type="button" id="ntfyCopy">Copier l’alerte</button>
+<button type="button" id="ntfyReset">Réinitialiser anti-doublon</button>
+</div>
+</form>
+<p id="ntfyStatus" class="status" role="status"></p>
+</div>
+<ul id="nlist"></ul>
+</section>
+
 <section id="atelier" hidden>
 <nav style="margin:0 0 14px"><button type="button" id="sVel" aria-pressed="true">Vélos</button><button type="button" id="sOut" aria-pressed="false">Outils</button></nav>
 <div id="osec" hidden>
@@ -97,29 +119,39 @@ nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent
 <datalist id="stock"></datalist>
 </div>
 </section>
+
 <div id="inv">
-<div id="scan" hidden>
+<div id="scan">
 <label>Ajouter depuis une photo de ticket de caisse<input id="photo" type="file" accept="image/*"></label>
 <p id="smsg" role="status"></p>
+<div class="acts">
+<button type="button" id="applyScan" hidden>Remplir le formulaire</button>
 <button type="button" id="undo" hidden>Annuler cet ajout</button>
+</div>
 </div>
 <form id="f">
 <label class="wide">Nom de la pièce<input id="nom" required maxlength="80" placeholder="Dérailleur arrière 10 vitesses"></label>
 <label class="wide">Référence<input id="ref" maxlength="60" placeholder="RD-M5100"></label>
 <label>Catégorie<select id="cat"></select></label>
+<label>Sous-catégorie<select id="subcat"></select></label>
 <label>État<select id="etat"><option>Neuf</option><option selected>Bon</option><option>Usé</option><option>À réparer</option></select></label>
 <label>Quantité<input id="qte" type="number" min="0" max="9999" value="1" required></label>
-<label>Note<input id="note" maxlength="200" placeholder="Taille, marque, boîte…"></label>
+<label class="wide">Note<input id="note" maxlength="200" placeholder="Taille, marque, boîte…"></label>
 <button class="main wide" id="save" disabled>Ajouter la pièce</button>
 <button type="button" class="wide" id="cancel" hidden>Annuler la modification</button>
 </form>
 <div class="filters">
-<input id="q" type="search" placeholder="Chercher" aria-label="Chercher une pièce">
+<input id="q" type="search" placeholder="Chercher (nom, réf., sous-catégorie…)" aria-label="Chercher une pièce">
 <select id="fcat" aria-label="Filtrer par catégorie"><option value="">Toutes</option></select>
+<select id="fsub" aria-label="Filtrer par sous-catégorie"><option value="">Toutes</option></select>
 </div>
-<div class="shelf"><div id="cats" role="group" aria-label="Catégories"></div>
-<ul id="list"></ul></div>
-<p id="msg" role="status"></p>
+<div class="shelf">
+<div id="cats" role="group" aria-label="Catégories"></div>
+<div>
+<div id="subcats" class="subbar" role="group" aria-label="Sous-catégories"></div>
+<ul id="list"></ul>
+</div>
+</div>
 <section id="comp">
 <h2>Comparer les prix</h2>
 <select id="cp" aria-label="Pièce à comparer"></select>
@@ -136,223 +168,308 @@ nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent
 </div>
 </section>
 </div>
+
+<div class="admin-bar">
+<button type="button" id="openAdmin">Accès admin</button>
+</div>
+
+<section id="adminLogin" hidden>
+<h2>Connexion admin</h2>
+<form id="loginForm">
+<label>Profil<input id="adminUser" required autocomplete="username" placeholder="admin"></label>
+<label>Mot de passe<input id="adminPass" type="password" required autocomplete="current-password" placeholder="••••"></label>
+<button type="submit" class="main wide">Se connecter</button>
+</form>
+<p id="loginMsg" class="status" role="status"></p>
+</section>
+
+<section id="adminPanel" hidden>
+<h2>Accès admin (profil : admin)</h2>
+<form id="subForm">
+<label>Catégorie<select id="adminCatSel"></select></label>
+<label>Nouvelle sous-catégorie<input id="newSub" required maxlength="40" placeholder="Ex: Patins"></label>
+<button type="submit" class="main wide">Ajouter la sous-catégorie</button>
+</form>
+<form id="passForm" style="margin-top:14px">
+<label>Nouveau mot de passe<input id="newPass" type="password" required minlength="4" maxlength="60" placeholder="Nouveau mot de passe"></label>
+<label>Confirmer<input id="newPass2" type="password" required minlength="4" maxlength="60" placeholder="Confirmer"></label>
+<button type="submit" class="wide">Changer le mot de passe</button>
+</form>
+<div class="acts">
+<button type="button" class="main" id="adminTestNotif">Tester la notification</button>
+<button type="button" id="lockAdmin">Verrouiller</button>
+</div>
+<p id="adminMsg" class="status" role="status"></p>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-for(const c of ["Transmission","Freins","Roues et pneus","Poste de pilotage","Selle et tige","Cadre et fourche","Pédales","Visserie","Autre"]){$("cat").add(new Option(c));$("fcat").add(new Option(c))}
-let items={},editing=null,asking=null,col=null,ready=false;
-const KEY="pieces-velo";
-const say=t=>$("msg").textContent=t;
-function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+const ADMIN_USER="admin",DEFAULT_PASS="1234",PASS_KEY="pieces-velo-admin-pass";
+const DEFAULT_TREE={
+  "Transmission":["Chaîne","Cassette","Dérailleur","Plateau","Manivelles","Commande"],
+  "Freins":["Disques","Plaquettes","Étriers","Leviers","Purge & durites"],
+  "Roues et pneus":["Pneus","Chambres à air","Jantes","Moyeux","Rayons","Tubeless"],
+  "Poste de pilotage":["Cintre","Potence","Poignées","Jeu de direction"],
+  "Selle et tige":["Selle","Tige de selle","Collier"],
+  "Cadre et fourche":["Fourche","Amortisseur","Patte de dérailleur","Roulements"],
+  "Pédales":["Plates","Automatiques","Cales"],
+  "Visserie":["Axes","Vis","Entretoises","Câbles & gaines"],
+  "Autre":["Divers"]
+};
+const TREE_KEY="pieces-velo-tree";
+let TREE=loadTree(),adminUnlocked=false,cfgDoc=null,adminDoc=null;
+
+function getAdminPass(){try{return localStorage.getItem(PASS_KEY)||DEFAULT_PASS}catch{return DEFAULT_PASS}}
+function setAdminPass(p){try{localStorage.setItem(PASS_KEY,p)}catch{}if(adminDoc)adminDoc.set({pass:p},{merge:true}).catch(()=>{})}
+function loadTree(){try{const raw=JSON.parse(localStorage.getItem(TREE_KEY));if(raw&&typeof raw==="object"&&Object.keys(raw).length)return raw}catch{}return structuredClone(DEFAULT_TREE)}
+function saveTree(){try{localStorage.setItem(TREE_KEY,JSON.stringify(TREE))}catch{}if(cfgDoc)cfgDoc.set({tree:TREE},{merge:true}).catch(()=>{})}
+
+function rebuildCategorySelects(){
+  const curCat=$("cat").value,curFcat=$("fcat").value,curAdmin=$("adminCatSel").value;
+  $("cat").replaceChildren(...Object.keys(TREE).map(c=>new Option(c)));
+  $("fcat").replaceChildren(new Option("Toutes",""),...Object.keys(TREE).map(c=>new Option(c)));
+  $("adminCatSel").replaceChildren(...Object.keys(TREE).map(c=>new Option(c)));
+  if(TREE[curCat])$("cat").value=curCat;
+  if(!curFcat||TREE[curFcat])$("fcat").value=curFcat;
+  if(TREE[curAdmin])$("adminCatSel").value=curAdmin;
+  fillSubcats($("subcat"),$("cat").value,false);
+  fillSubcats($("fsub"),$("fcat").value,true);
+}
+function fillSubcats(selectEl,cat,includeAll=false){
+  const cur=selectEl.value;
+  const list=cat?(TREE[cat]||["Divers"]):[...new Set(Object.values(TREE).flat())];
+  selectEl.replaceChildren(...(includeAll?[new Option("Toutes","")]:[]),...list.map(s=>new Option(s)));
+  if([...selectEl.options].some(o=>o.value===cur))selectEl.value=cur;
+}
+rebuildCategorySelects();
+$("cat").onchange=()=>fillSubcats($("subcat"),$("cat").value,false);
+
 const SHOPS=[["Alltricks","alltricks.fr"],["Decathlon","decathlon.fr"],["Bike24","bike24.fr"],["Bike-Discount","bike-discount.de"],["Amazon","amazon.fr"]];
 for(const [n] of SHOPS)$("mags").append(new Option(n));
-function compare(){
-  const id=$("cp").value,p=items[id];
-  $("cbody").hidden=!p;
-  if(!p)return;
-  $("links").replaceChildren(...SHOPS.map(([n,d])=>{const a=el("a",n);a.href="https://www.google.com/search?q="+encodeURIComponent(p.nom+" site:"+d);a.target="_blank";a.rel="noopener";return a}));
-  const list=[...(p.prix||[])].sort((a,b)=>a.px-b.px);
-  $("prices").replaceChildren(...list.map((r,i)=>{
-    const row=el("div",null,"prix"),b=el("button","Retirer","danger");
-    b.type="button";b.onclick=()=>put(id,{...items[id],prix:items[id].prix.filter(x=>x.mag!==r.mag)});
-    row.append(el(i?"span":"strong",`${r.mag} : ${(+r.px).toFixed(2).replace(".",",")} €${!i&&list.length>1?" (le moins cher)":""}`),b);
-    return row;
-  }));
-}
-function choices(){
-  const cur=$("cp").value;
-  $("cp").replaceChildren(new Option("Choisir une pièce de l’inventaire",""),...Object.entries(items).sort((a,b)=>String(a[1].nom).localeCompare(String(b[1].nom),"fr")).map(([id,p])=>new Option(p.nom,id)));
-  $("cp").value=items[cur]?cur:"";
-  compare();
-}
-$("cp").onchange=compare;
-$("pf").onsubmit=e=>{
-  e.preventDefault();
-  const id=$("cp").value,mag=$("mag").value.trim();
-  if(!items[id]||!mag)return;
-  put(id,{...items[id],prix:[...(items[id].prix||[]).filter(x=>x.mag.toLowerCase()!==mag.toLowerCase()),{mag,px:+$("px").value}]});
-  $("pf").reset();
+
+const KEY="pieces-velo",VKEY="velos-atelier",OKEY="outils-atelier",NTFY_KEY="ntfy-config",SENT_KEY="ntfy-sent";
+let items={},velos={},outils={};
+let editing=null,asking=null,vask=null,oask=null;
+let col=null,vcol=null,ocol=null,ready=false;
+let confirmTimer=null,lastAddedId=null,detectedScan=null;
+
+const say=t=>$("msg").textContent=t;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const refTxt=p=>p.ref?"réf. "+p.ref:"référence non renseignée";
+const saveLocal=(k,obj)=>{try{localStorage.setItem(k,JSON.stringify(obj))}catch{say("Sauvegarde impossible sur cet appareil.")}};
+const loadLocal=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}};
+
+$("openAdmin").onclick=()=>{
+  if(adminUnlocked){$("adminPanel").hidden=!$("adminPanel").hidden;return}
+  $("adminLogin").hidden=!$("adminLogin").hidden;
+  if(!$("adminLogin").hidden)$("adminUser").focus();
 };
+$("loginForm").onsubmit=e=>{
+  e.preventDefault();
+  const u=$("adminUser").value.trim().toLowerCase(),p=$("adminPass").value;
+  if(u===ADMIN_USER&&p===getAdminPass()){
+    adminUnlocked=true;$("adminLogin").hidden=true;$("adminPanel").hidden=false;
+    $("loginMsg").textContent="";$("adminMsg").textContent="Connecté en tant qu’admin.";
+    $("loginForm").reset();
+  }else{$("loginMsg").textContent="Profil ou mot de passe incorrect."}
+};
+$("lockAdmin").onclick=()=>{adminUnlocked=false;$("adminPanel").hidden=true;$("adminMsg").textContent=""};
+$("subForm").onsubmit=e=>{
+  e.preventDefault();
+  const y=window.scrollY,c=$("adminCatSel").value,s=$("newSub").value.trim();
+  if(!c||!s)return;
+  TREE[c]=[...new Set([...(TREE[c]||[]),s])];
+  saveTree();
+  const prevCat=$("cat").value,prevSub=$("subcat").value,prevFcat=$("fcat").value,prevFsub=$("fsub").value;
+  rebuildCategorySelects();
+  if(TREE[prevCat])$("cat").value=prevCat;
+  fillSubcats($("subcat"),$("cat").value,false);
+  if([...$("subcat").options].some(o=>o.value===prevSub))$("subcat").value=prevSub;
+  $("fcat").value=prevFcat;
+  fillSubcats($("fsub"),$("fcat").value,true);
+  if([...$("fsub").options].some(o=>o.value===prevFsub))$("fsub").value=prevFsub;
+  render();
+  $("newSub").value="";
+  $("adminMsg").textContent=`Sous-catégorie « ${s} » ajoutée à ${c}.`;
+  requestAnimationFrame(()=>window.scrollTo(0,y));
+};
+$("passForm").onsubmit=e=>{
+  e.preventDefault();
+  const y=window.scrollY,p1=$("newPass").value,p2=$("newPass2").value;
+  if(p1!==p2){$("adminMsg").textContent="Les deux mots de passe ne correspondent pas.";return}
+  setAdminPass(p1);
+  $("passForm").reset();
+  $("adminMsg").textContent="Mot de passe admin mis à jour.";
+  requestAnimationFrame(()=>window.scrollTo(0,y));
+};
+$("adminTestNotif").onclick=async()=>{
+  if(!adminUnlocked){$("adminMsg").textContent="Accès admin requis.";return}
+  const ok=await sendNtfy("Test notification","test notification");
+  $("adminMsg").textContent=ok?"test notification envoyée.":"Échec de l’envoi (vérifiez le topic ou un éventuel blocage navigateur).";
+};
+
+$("photo").onchange=async e=>{
+  const file=e.target.files?.[0];
+  if(!file)return;
+  $("applyScan").hidden=true;
+  if(!window.Tesseract){$("smsg").textContent="OCR indisponible hors ligne : remplissez la référence à la main.";return}
+  $("smsg").textContent="Lecture du ticket en cours…";
+  try{
+    const {data:{text}}=await Tesseract.recognize(file,"fra+eng");
+    const refMatch=text.match(/\b[A-Z]{2,4}[-_ ]?[A-Z0-9]{3,8}\b/);
+    const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    detectedScan={ref:refMatch?refMatch[0].replace(/\s+/g,"-"):"",nom:(lines.find(l=>l.length>4&&!/total|tva|eur|€/i.test(l))||"").slice(0,80)};
+    $("smsg").textContent=detectedScan.ref||detectedScan.nom?`Détecté : ${detectedScan.nom||"?"} (${detectedScan.ref||"sans réf."})`:"Aucune référence claire détectée.";
+    $("applyScan").hidden=false;
+  }catch{$("smsg").textContent="Impossible de lire cette image."}
+};
+$("applyScan").onclick=()=>{if(!detectedScan)return;if(detectedScan.nom)$("nom").value=detectedScan.nom;if(detectedScan.ref)$("ref").value=detectedScan.ref;$("nom").focus()};
+$("undo").onclick=async()=>{if(!lastAddedId)return;const id=lastAddedId;lastAddedId=null;$("undo").hidden=true;await del(id)};
+
+function getNtfyCfg(){const cfg=loadLocal(NTFY_KEY);return{server:(cfg.server||"https://ntfy.sh").replace(/\/+$/,""),topic:(cfg.topic||"").trim()}}
+function initNtfyUI(){const cfg=getNtfyCfg();$("ntfyServer").value=cfg.server;$("ntfyTopic").value=cfg.topic}
+initNtfyUI();
+async function sendNtfy(title,body){const {server,topic}=getNtfyCfg();if(!topic)return false;try{const res=await fetch(`${server}/${encodeURIComponent(topic)}`,{method:"POST",headers:{"Title":title,"Priority":"high","Tags":"bike,warning"},body});return res.ok}catch{return false}}
+function buildAlertDigest(){const short=manques(),out=Object.values(items).filter(p=>+p.qte===0),lines=[];for(const m of short)lines.push(`Manque ${m.plus} × ${m.nom} (besoin ${m.qte}, stock ${m.stock})`);for(const p of out)lines.push(`Rupture : ${p.nom} (${refTxt(p)}, ${p.cat||"?"}${p.subcat?" / "+p.subcat:""})`);return{short,out,text:lines.join("\n")}}
+async function syncNtfyAlerts(){
+  if(!ready)return;const {short,out}=buildAlertDigest(),sent=loadLocal(SENT_KEY),currentKeys=new Set(),toNotify=[];
+  for(const m of short){const k="short:"+m.nom.trim().toLowerCase()+":"+m.plus;currentKeys.add(k);if(!sent[k])toNotify.push({k,msg:`Manque ${m.plus} × ${m.nom} (stock ${m.stock}/${m.qte})`})}
+  for(const p of out){const k="out:"+(p.ref||p.nom).trim().toLowerCase();currentKeys.add(k);if(!sent[k])toNotify.push({k,msg:`Rupture : ${p.nom} (${refTxt(p)}, ${p.subcat||p.cat||"stock 0"})`})}
+  for(const k of Object.keys(sent))if(!currentKeys.has(k))delete sent[k];
+  if(toNotify.length){const ok=await sendNtfy("Alerte stock vélo",toNotify.map(x=>x.msg).join("\n"));if(ok){for(const x of toNotify)sent[x.k]=Date.now();$("ntfyStatus").textContent="Alerte envoyée sur ntfy."}else $("ntfyStatus").textContent="Envoi ntfy non effectué (vérifiez le topic ou la connexion)."}
+  saveLocal(SENT_KEY,sent);
+}
+$("ntfyForm").onsubmit=e=>{e.preventDefault();saveLocal(NTFY_KEY,{server:$("ntfyServer").value.trim()||"https://ntfy.sh",topic:$("ntfyTopic").value.trim()});$("ntfyStatus").textContent="Configuration ntfy enregistrée.";syncNtfyAlerts()};
+$("ntfyCopy").onclick=async()=>{const {text}=buildAlertDigest();if(!text){$("ntfyStatus").textContent="Aucune alerte à copier.";return}try{await navigator.clipboard.writeText(text);$("ntfyStatus").textContent="Alerte copiée."}catch{$("ntfyStatus").textContent=text}};
+$("ntfyReset").onclick=()=>{saveLocal(SENT_KEY,{});$("ntfyStatus").textContent="Anti-doublon réinitialisé.";syncNtfyAlerts()};
+
+function armConfirm(setter,id){clearTimeout(confirmTimer);asking=vask=oask=null;setter(id);confirmTimer=setTimeout(()=>{asking=vask=oask=null;render();vrender();orender()},4000)}
+function compare(){
+  const id=$("cp").value,p=items[id];$("cbody").hidden=!p;if(!p)return;
+  $("links").replaceChildren(...SHOPS.map(([n,d])=>{const a=el("a",n);a.href="https://www.google.com/search?q="+encodeURIComponent(p.nom+" site:"+d);a.target="_blank";a.rel="noopener";return a}));
+  const list=[...(p.prix||[])].filter(x=>Number.isFinite(+x.px)).sort((a,b)=>+a.px-+b.px);
+  $("prices").replaceChildren(...list.map((r,i)=>{const row=el("div",null,"prix"),b=el("button","Retirer","danger");b.type="button";b.onclick=()=>put(id,{...items[id],prix:(items[id].prix||[]).filter(x=>x.mag.toLowerCase()!==r.mag.toLowerCase())});row.append(el(i?"span":"strong",`${r.mag} : ${(+r.px).toFixed(2).replace(".",",")} €${!i&&list.length>1?" (le moins cher)":""}`),b);return row}));
+}
+function choices(){const cur=$("cp").value;$("cp").replaceChildren(new Option("Choisir une pièce de l’inventaire",""),...Object.entries(items).sort((a,b)=>String(a[1].nom).localeCompare(String(b[1].nom),"fr")).map(([id,p])=>new Option(p.nom,id)));$("cp").value=items[cur]?cur:"";compare()}
+$("cp").onchange=compare;
+$("pf").onsubmit=e=>{e.preventDefault();const id=$("cp").value,mag=$("mag").value.trim(),px=+$("px").value;if(!items[id]||!mag||!Number.isFinite(px))return;put(id,{...items[id],prix:[...(items[id].prix||[]).filter(x=>x.mag.toLowerCase()!==mag.toLowerCase()),{mag,px}]});$("pf").reset()};
+
+function sidebar(){
+  const all=Object.values(items),cur=$("fcat").value;
+  $("cats").replaceChildren(...[...$("fcat").options].map(o=>{const n=o.value?all.filter(p=>p.cat===o.value).length:all.length;const b=el("button",o.text+" ("+n+")");b.type="button";b.setAttribute("aria-pressed",o.value===cur);b.onclick=()=>{$("fcat").value=o.value;$("fsub").value="";fillSubcats($("fsub"),o.value,true);render()};return b}));
+  const inCat=cur?all.filter(p=>p.cat===cur):all;
+  const subList=cur?(TREE[cur]||["Divers"]):[...new Set(inCat.map(p=>p.subcat).filter(Boolean))];
+  const curSub=$("fsub").value;
+  $("subcats").replaceChildren(...[["Toutes",""],...subList.map(s=>[s,s])].map(([label,val])=>{const n=val?inCat.filter(p=>p.subcat===val).length:inCat.length;const b=el("button",`${label} (${n})`);b.type="button";b.setAttribute("aria-pressed",val===curSub);b.onclick=()=>{$("fsub").value=val;render()};return b}));
+}
 function render(){
-  if(!ready)return;
-  choices();
-  vrender();
-  sidebar();
-  const all=Object.entries(items),q=$("q").value.toLowerCase(),fc=$("fcat").value;
+  if(!ready)return;choices();sidebar();
+  const all=Object.entries(items),q=$("q").value.toLowerCase(),fc=$("fcat").value,fs=$("fsub").value;
   const n=all.reduce((s,[,p])=>s+(+p.qte||0),0);
   $("total").textContent=all.length?`${all.length} référence${all.length>1?"s":""}, ${n} pièce${n>1?"s":""} en stock`:"Ajoutez votre première pièce ci-dessous.";
-  const shown=all.filter(([,p])=>(!fc||p.cat===fc)&&`${p.nom} ${p.ref||""} ${p.note} ${p.cat}`.toLowerCase().includes(q)).sort((a,b)=>String(a[1].nom).localeCompare(String(b[1].nom),"fr"));
+  const out=Object.values(items).filter(p=>+p.qte===0);
+  $("alert").textContent=out.length?"Rupture de stock : "+out.map(p=>p.nom).join(", "):"";
+  const shown=all.filter(([,p])=>(!fc||p.cat===fc)&&(!fs||p.subcat===fs)&&`${p.nom} ${p.ref||""} ${p.note||""} ${p.cat||""} ${p.subcat||""}`.toLowerCase().includes(q)).sort((a,b)=>String(a[1].nom).localeCompare(String(b[1].nom),"fr"));
   $("list").replaceChildren(...shown.map(([id,p])=>{
     const li=el("li"),top=el("div",null,"top"),acts=el("div",null,"acts");
-    top.append(el("strong",p.nom),el("span","× "+p.qte,"qty"));
+    top.append(el("strong",p.nom),el("span","× "+(+p.qte||0),"qty"));
     const btn=(t,fn,cls,label)=>{const b=el("button",t,cls);b.type="button";if(label)b.setAttribute("aria-label",label);b.onclick=fn;acts.append(b)};
-    btn("−",()=>put(id,{...p,qte:Math.max(0,p.qte-1)}),"","Retirer une unité");
-    btn("+",()=>put(id,{...p,qte:+p.qte+1}),"","Ajouter une unité");
-    btn("Modifier",()=>{editing=id;for(const k of ["nom","ref","cat","etat","qte","note"])$(k).value=p[k]??"";tab(false);$("save").textContent="Enregistrer";$("cancel").hidden=false;$("f").scrollIntoView()});
-    btn(asking===id?"Confirmer la suppression":"Supprimer",()=>{if(asking===id)del(id);else{asking=id;render()}},"danger");
+    btn("−",()=>put(id,{...p,qte:Math.max(0,(+p.qte||0)-1)}),"","Retirer une unité");
+    btn("+",()=>put(id,{...p,qte:(+p.qte||0)+1}),"","Ajouter une unité");
+    btn("Modifier",()=>{editing=id;for(const k of ["nom","ref","cat","etat","qte","note"])$(k).value=p[k]??"";fillSubcats($("subcat"),$("cat").value,false);$("subcat").value=p.subcat||"";setTab("inv");$("save").textContent="Enregistrer";$("cancel").hidden=false;$("f").scrollIntoView()});
+    btn(asking===id?"Confirmer la suppression":"Supprimer",()=>{if(asking===id)del(id);else{armConfirm(v=>asking=v,id);render()}},"danger");
     btn("Comparer les prix",()=>{$("cp").value=id;compare();$("comp").scrollIntoView()});
-    li.append(top,el("p",[p.ref&&"Réf. "+p.ref,p.cat,p.etat,p.note].filter(Boolean).join(", ")),acts);
+    const catLabel=[p.cat,p.subcat].filter(Boolean).join(" › ");
+    li.append(top,el("p",[p.ref&&"Réf. "+p.ref,catLabel,p.etat,p.note].filter(Boolean).join(", ")),acts);
     return li;
   }));
   if(all.length&&!shown.length)$("list").append(el("p","Aucune pièce ne correspond à cette recherche."));
 }
-function local(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){say("Sauvegarde impossible sur cet appareil.")}}
-function sidebar(){
-  const all=Object.values(items),cur=$("fcat").value;
-  $("cats").replaceChildren(...[...$("fcat").options].map(o=>{
-    const n=o.value?all.filter(p=>p.cat===o.value).length:all.length;
-    const b=el("button",o.text+" ("+n+")");b.type="button";b.setAttribute("aria-pressed",o.value===cur);
-    b.onclick=()=>{$("fcat").value=o.value;render()};
-    return b;
-  }));
-}
-function tab(n){$("notif").hidden=n!==true;$("atelier").hidden=n!==2;$("inv").hidden=!!n;$("tabInv").setAttribute("aria-pressed",!n);$("tabNot").setAttribute("aria-pressed",n===true);$("tabVel").setAttribute("aria-pressed",n===2)}
-$("tabVel").onclick=()=>tab(2);
-$("tabInv").onclick=()=>tab(false);
-$("tabNot").onclick=()=>tab(true);
-const refTxt=p=>p.ref?"réf. "+p.ref:"référence non renseignée";
+function setTab(name){$("inv").hidden=name!=="inv";$("notif").hidden=name!=="notif";$("atelier").hidden=name!=="atelier";$("tabInv").setAttribute("aria-pressed",name==="inv");$("tabNot").setAttribute("aria-pressed",name==="notif");$("tabVel").setAttribute("aria-pressed",name==="atelier")}
+$("tabInv").onclick=()=>setTab("inv");$("tabNot").onclick=()=>setTab("notif");$("tabVel").onclick=()=>setTab("atelier");
+
 function manques(){
   const besoin={};
-  for(const v of Object.values(velos)){
-    if(v.statut==="Terminé")continue;
-    for(const x of v.pieces||[]){
-      const nom=typeof x==="string"?x:x.nom,k=nom.trim().toLowerCase();
-      besoin[k]??={nom,qte:0};besoin[k].qte+=typeof x==="string"?1:+x.qte;
-    }
-  }
-  return Object.entries(besoin).map(([k,b])=>{
-    const stock=Object.values(items).filter(p=>p.nom.trim().toLowerCase()===k).reduce((s,p)=>s+(+p.qte||0),0);
-    return {...b,stock,plus:b.qte-stock};
-  }).filter(m=>m.plus>0);
+  for(const v of Object.values(velos)){if(v.statut==="Terminé")continue;for(const x of v.pieces||[]){const nom=typeof x==="string"?x:x.nom,k=nom.trim().toLowerCase();besoin[k]??={nom,qte:0};besoin[k].qte+=typeof x==="string"?1:(+x.qte||1)}}
+  return Object.entries(besoin).map(([k,b])=>{const stock=Object.values(items).filter(p=>p.nom.trim().toLowerCase()===k).reduce((s,p)=>s+(+p.qte||0),0);return {...b,stock,plus:b.qte-stock}}).filter(m=>m.plus>0);
 }
 function notify(){
-  if(!ready)return;
-  const short=manques();
+  if(!ready)return;const short=manques();
   $("short").textContent=short.map(m=>"Stock insuffisant : "+m.nom+", il manque "+m.plus+".").join(" ");
-  const out=Object.values(items).filter(p=>+p.qte===0);
-  const total=out.length+short.length;
+  const out=Object.values(items).filter(p=>+p.qte===0),total=out.length+short.length;
   $("tabNot").textContent="Notifications"+(total?" ("+total+")":"");
-  $("nlist").replaceChildren(...out.map(p=>{const li=el("li");li.append(el("strong","Plus de stock : "+p.nom),el("p",refTxt(p)+", état : "+(p.etat||"non renseigné")));return li}));
-  if(!total)$("nlist").append(el("p","Aucune alerte de stock."));
-  $("nlist").prepend(...short.map(m=>{const li=el("li");li.append(el("strong","Il manque "+m.plus+" : "+m.nom),el("p","Besoin des vélos : "+m.qte+", en stock : "+m.stock));return li}));
+  const rows=[...short.map(m=>{const li=el("li");li.append(el("strong","Il manque "+m.plus+" : "+m.nom),el("p","Besoin des vélos : "+m.qte+", en stock : "+m.stock));return li}),...out.map(p=>{const li=el("li");li.append(el("strong","Plus de stock : "+p.nom),el("p",refTxt(p)+", état : "+(p.etat||"non renseigné")));return li})];
+  $("nlist").replaceChildren(...(rows.length?rows:[el("p","Aucune alerte de stock.")]));
 }
-async function put(id,p){
-  if(+p.qte===0&&(!items[id]||+items[id].qte>0))$("alert").textContent="Plus de stock : "+p.nom+", "+refTxt(p)+", état : "+(p.etat||"non renseigné");
-  else if(+p.qte>0)$("alert").textContent="";
-  items[id]=p;render();
-  if(!col){local();return}
-  try{await col.doc(id).set(p)}catch(e){say("La pièce n’a pas été sauvegardée. Réessayez.")}
-}
-async function del(id){
-  delete items[id];asking=null;if(editing===id)reset();render();
-  if(!col){local();return}
-  try{await col.doc(id).delete()}catch(e){say("Suppression non sauvegardée. Réessayez.")}
-}
-function reset(){editing=null;$("f").reset();$("save").textContent="Ajouter la pièce";$("cancel").hidden=true}
+async function put(id,p){items[id]=p;saveLocal(KEY,items);render();notify();syncNtfyAlerts();if(!col)return;try{await col.doc(id).set(p);say("")}catch{say("Pièce gardée en local (sync Firestore impossible).")}}
+async function del(id){delete items[id];asking=null;if(editing===id)reset();saveLocal(KEY,items);render();notify();syncNtfyAlerts();if(!col)return;try{await col.doc(id).delete();say("")}catch{say("Suppression gardée en local (sync Firestore impossible).")}}
+function reset(){editing=null;$("f").reset();fillSubcats($("subcat"),$("cat").value,false);$("save").textContent="Ajouter la pièce";$("cancel").hidden=true}
 $("cancel").onclick=reset;
 $("f").onsubmit=e=>{
-  e.preventDefault();
-  if(!ready||!$("nom").value.trim())return;
-  const id=editing||"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  put(id,{...items[id],nom:$("nom").value.trim(),ref:$("ref").value.trim(),cat:$("cat").value,etat:$("etat").value,qte:+$("qte").value,note:$("note").value.trim()});
+  e.preventDefault();if(!ready||!$("nom").value.trim())return;
+  const isNew=!editing,id=editing||"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  put(id,{...items[id],nom:$("nom").value.trim(),ref:$("ref").value.trim(),cat:$("cat").value,subcat:$("subcat").value,etat:$("etat").value,qte:Math.max(0,+$("qte").value||0),note:$("note").value.trim()});
+  if(isNew){lastAddedId=id;$("undo").hidden=false}
   reset();
 };
-$("q").oninput=$("fcat").onchange=render;
+$("q").oninput=render;$("fcat").onchange=()=>{fillSubcats($("fsub"),$("fcat").value,true);render()};$("fsub").onchange=render;
+
 const ETATS=["À réparer","En cours de réparation","Terminé"];
-let velos={},vcol=null,vask=null;
 function vrender(){
-  notify();
-  $("stock").replaceChildren(...Object.values(items).map(p=>new Option(p.nom)));
-  $("vadd").disabled=false;
+  notify();$("stock").replaceChildren(...Object.values(items).map(p=>new Option(p.nom)));$("vadd").disabled=false;
+  const names=[...new Set(Object.values(items).map(p=>p.nom))].sort((a,b)=>a.localeCompare(b,"fr"));
   $("vlist").replaceChildren(...ETATS.flatMap(st=>{
-    const rows=Object.entries(velos).filter(([,v])=>v.statut===st);
-    const ul=el("ul");
+    const rows=Object.entries(velos).filter(([,v])=>v.statut===st),ul=el("ul");
     ul.append(...rows.map(([id,v])=>{
       const li=el("li"),acts=el("div",null,"acts"),sel=el("select"),b=el("button",vask===id?"Confirmer la suppression":"Supprimer","danger");
-      for(const s of ETATS)sel.add(new Option(s));
-      sel.value=v.statut;sel.setAttribute("aria-label","Avancement");sel.onchange=()=>vput(id,{...v,statut:sel.value});
-      b.type="button";b.onclick=()=>{if(vask===id)vdel(id);else{vask=id;vrender()}};
+      for(const s of ETATS)sel.add(new Option(s));sel.value=v.statut;sel.setAttribute("aria-label","Avancement");sel.onchange=()=>vput(id,{...v,statut:sel.value});
+      b.type="button";b.onclick=()=>{if(vask===id)vdel(id);else{armConfirm(x=>vask=x,id);vrender()}};
       const pl=el("div"),add=el("form"),inp=el("select"),ok=el("button","Ajouter");
       for(const [i,x] of (v.pieces||[]).entries()){const row=el("div",null,"prix"),rm=el("button","Retirer","danger");rm.type="button";rm.onclick=()=>vput(id,{...velos[id],pieces:velos[id].pieces.filter((_,j)=>j!==i)});row.append(el("span",typeof x==="string"?"1 × "+x:x.qte+" × "+x.nom),rm);pl.append(row)}
-      inp.required=true;inp.style.width="100%";inp.add(new Option("Choisir une pièce de l’inventaire",""));
-      for(const n of [...new Set(Object.values(items).map(p=>p.nom))].sort((a,b)=>a.localeCompare(b,"fr")))inp.add(new Option(n));
-      inp.setAttribute("aria-label","Pièce pour "+v.nom);
+      inp.required=true;inp.style.width="100%";inp.add(new Option("Choisir une pièce de l’inventaire",""));for(const n of names)inp.add(new Option(n));inp.setAttribute("aria-label","Pièce pour "+v.nom);
       const qt=el("input");qt.type="number";qt.min=1;qt.max=999;qt.value=1;qt.required=true;qt.style.width="5em";qt.setAttribute("aria-label","Quantité");
       add.style.marginTop="10px";add.append(inp,qt,ok);
-      add.onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(t)vput(id,{...velos[id],pieces:[...(velos[id].pieces||[]),{nom:t,qte:+qt.value}]})};
+      add.onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;const cur=[...(velos[id].pieces||[])];const idx=cur.findIndex(x=>(typeof x==="string"?x:x.nom).toLowerCase()===t.toLowerCase());if(idx>=0){const prev=cur[idx];cur[idx]={nom:t,qte:(typeof prev==="string"?1:+prev.qte||1)+(+qt.value||1)}}else cur.push({nom:t,qte:+qt.value||1});vput(id,{...velos[id],pieces:cur})};
       acts.append(sel,b);li.append(el("strong",v.nom),el("p",v.note||""),pl,add,acts);return li;
     }));
     return [el("h2",st+" ("+rows.length+")"),ul];
   }));
 }
-function vlocal(){try{localStorage.setItem("velos-atelier",JSON.stringify(velos))}catch(e){say("Sauvegarde impossible sur cet appareil.")}}
-async function vput(id,v){
-  velos[id]=v;vrender();
-  if(!vcol){vlocal();return}
-  try{await vcol.doc(id).set(v)}catch(e){say("Le vélo n’a pas été sauvegardé. Réessayez.")}
-}
-async function vdel(id){
-  delete velos[id];vask=null;vrender();
-  if(!vcol){vlocal();return}
-  try{await vcol.doc(id).delete()}catch(e){say("Suppression non sauvegardée. Réessayez.")}
-}
-$("vf").onsubmit=e=>{
-  e.preventDefault();
-  const nom=$("vnom").value.trim();
-  if($("vadd").disabled||!nom)return;
-  vput("v"+Date.now().toString(36),{nom,note:$("vnote").value.trim(),statut:ETATS[0]});
-  $("vf").reset();
-};
-let outils={},ocol=null,oask=null;
+async function vput(id,v){velos[id]=v;saveLocal(VKEY,velos);vrender();syncNtfyAlerts();if(!vcol)return;try{await vcol.doc(id).set(v);say("")}catch{say("Vélo gardé en local (sync Firestore impossible).")}}
+async function vdel(id){delete velos[id];vask=null;saveLocal(VKEY,velos);vrender();syncNtfyAlerts();if(!vcol)return;try{await vcol.doc(id).delete();say("")}catch{say("Suppression du vélo gardée en local.")}}
+$("vf").onsubmit=e=>{e.preventDefault();const nom=$("vnom").value.trim();if($("vadd").disabled||!nom)return;vput("v"+Date.now().toString(36),{nom,note:$("vnote").value.trim(),statut:ETATS[0],pieces:[]});$("vf").reset()};
+
 function sous(o){$("osec").hidden=!o;$("vsec").hidden=o;$("sOut").setAttribute("aria-pressed",o);$("sVel").setAttribute("aria-pressed",!o)}
-$("sVel").onclick=()=>sous(false);
-$("sOut").onclick=()=>sous(true);
+$("sVel").onclick=()=>sous(false);$("sOut").onclick=()=>sous(true);
+
 function orender(){
   $("oadd").disabled=false;
-  $("olist").replaceChildren(...Object.entries(outils).sort((a,b)=>a[1].nom.localeCompare(b[1].nom,"fr")).map(([id,o])=>{
-    const li=el("li"),acts=el("div",null,"acts"),b=el("button",oask===id?"Confirmer la suppression":"Supprimer","danger");
-    b.type="button";b.onclick=()=>{if(oask===id)odel(id);else{oask=id;orender()}};
-    acts.append(b);li.append(el("strong",o.qte+" × "+o.nom),el("p",o.lieu?"Rangement : "+o.lieu:"Rangement non précisé"),acts);return li;
-  }));
-  if(!Object.keys(outils).length)$("olist").append(el("p","Aucun outil pour l’instant."));
+  const rows=Object.entries(outils).sort((a,b)=>a[1].nom.localeCompare(b[1].nom,"fr")).map(([id,o])=>{const li=el("li"),acts=el("div",null,"acts"),b=el("button",oask===id?"Confirmer la suppression":"Supprimer","danger");b.type="button";b.onclick=()=>{if(oask===id)odel(id);else{armConfirm(x=>oask=x,id);orender()}};acts.append(b);li.append(el("strong",o.qte+" × "+o.nom),el("p",o.lieu?"Rangement : "+o.lieu:"Rangement non précisé"),acts);return li});
+  $("olist").replaceChildren(...(rows.length?rows:[el("p","Aucun outil pour l’instant.")]));
 }
-function olocal(){try{localStorage.setItem("outils-atelier",JSON.stringify(outils))}catch(e){say("Sauvegarde impossible sur cet appareil.")}}
-async function odel(id){
-  delete outils[id];oask=null;orender();
-  if(!ocol){olocal();return}
-  try{await ocol.doc(id).delete()}catch(e){say("Suppression non sauvegardée. Réessayez.")}
-}
-$("of").onsubmit=async e=>{
-  e.preventDefault();
-  const nom=$("onom").value.trim();
-  if($("oadd").disabled||!nom)return;
-  const id="o"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),o={nom,lieu:$("olieu").value.trim(),qte:+$("oqte").value};
-  outils[id]=o;orender();$("of").reset();
-  if(!ocol){olocal();return}
-  try{await ocol.doc(id).set(o)}catch(err){say("L’outil n’a pas été sauvegardé. Réessayez.")}
-};
-function start(){ready=true;$("save").disabled=false;render()}
+async function odel(id){delete outils[id];oask=null;saveLocal(OKEY,outils);orender();if(!ocol)return;try{await ocol.doc(id).delete();say("")}catch{say("Suppression de l’outil gardée en local.")}}
+$("of").onsubmit=async e=>{e.preventDefault();const nom=$("onom").value.trim();if($("oadd").disabled||!nom)return;const id="o"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const o={nom,lieu:$("olieu").value.trim(),qte:Math.max(1,+$("oqte").value||1)};outils[id]=o;saveLocal(OKEY,outils);orender();$("of").reset();if(!ocol)return;try{await ocol.doc(id).set(o);say("")}catch{say("Outil gardé en local (sync Firestore impossible).")}};
+
+function start(){ready=true;$("save").disabled=false;render();notify();syncNtfyAlerts()}
+
 (async()=>{
   let db=null;
   try{
     firebase.initializeApp({apiKey:"AIzaSyDjBuiTJ3P6qmQr1qQ2gtb11Q-VZvDcyVs",authDomain:"piece-velo.firebaseapp.com",projectId:"piece-velo",storageBucket:"piece-velo.firebasestorage.app",messagingSenderId:"101651651433",appId:"1:101651651433:web:8a5652a1d9c7a4cd56bbf8"});
     db=firebase.firestore();
-  }catch(e){}
+  }catch{}
   if(db){
-    col=db.collection("pieces");
-    vcol=db.collection("velos");
-    ocol=db.collection("outils");
-    ocol.onSnapshot(s=>{outils={};s.docs.forEach(d=>outils[d.id]={...d.data()});orender()},()=>say("Impossible de charger les outils."));
-    vcol.onSnapshot(s=>{velos={};s.docs.forEach(d=>velos[d.id]={...d.data()});vrender()},()=>say("Impossible de charger l’atelier."));
+    col=db.collection("pieces");vcol=db.collection("velos");ocol=db.collection("outils");
+    cfgDoc=db.collection("config").doc("categories");adminDoc=db.collection("config").doc("admin");
+    cfgDoc.onSnapshot(d=>{if(d.exists&&d.data()?.tree){TREE=d.data().tree;saveLocal(TREE_KEY,TREE);rebuildCategorySelects();render()}},()=>{});
+    adminDoc.onSnapshot(d=>{if(d.exists&&d.data()?.pass){try{localStorage.setItem(PASS_KEY,d.data().pass)}catch{}}},()=>{});
+    ocol.onSnapshot(s=>{outils={};s.docs.forEach(d=>outils[d.id]={...d.data()});saveLocal(OKEY,outils);orender()},()=>{outils=loadLocal(OKEY);orender();say("Outils : mode local.")});
+    vcol.onSnapshot(s=>{velos={};s.docs.forEach(d=>velos[d.id]={...d.data()});saveLocal(VKEY,velos);vrender()},()=>{velos=loadLocal(VKEY);vrender();say("Atelier : mode local.")});
     const t=setTimeout(()=>say("Le chargement est long. Vérifiez votre connexion."),10000);
-    col.onSnapshot(s=>{clearTimeout(t);say("");items={};s.docs.forEach(d=>items[d.id]={...d.data()});start()},()=>{clearTimeout(t);say("Impossible de charger l’inventaire.")});
+    col.onSnapshot(s=>{clearTimeout(t);say("");items={};s.docs.forEach(d=>items[d.id]={...d.data()});saveLocal(KEY,items);start()},()=>{clearTimeout(t);items=loadLocal(KEY);start();say("Inventaire gardé sur cet appareil seulement.")});
   }else{
-    try{items=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-    say("Inventaire gardé sur cet appareil seulement.");start();
-    try{outils=JSON.parse(localStorage.getItem("outils-atelier"))||{}}catch(e){}
-    orender();
-    try{velos=JSON.parse(localStorage.getItem("velos-atelier"))||{}}catch(e){}
-    vrender();
+    items=loadLocal(KEY);outils=loadLocal(OKEY);velos=loadLocal(VKEY);
+    say("Inventaire gardé sur cet appareil seulement.");start();orender();vrender();
   }
 })();
 </script>
