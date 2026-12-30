@@ -66,6 +66,8 @@ nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent
 #vlist h2{margin:18px 0 8px;font-size:1.4rem}
 #vlist li{margin-bottom:10px}
 #of{margin-bottom:16px}
+.groupe{margin-bottom:10px}
+.groupe summary{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:700 1.4rem/1.2 "Barlow Condensed",sans-serif}
 .admin-bar{margin-top:32px;display:flex;justify-content:center}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -82,19 +84,6 @@ nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent
 <p id="msg" class="status" role="status"></p>
 
 <section id="notif" hidden>
-<div id="ntfyBox">
-<h2>Alertes ntfy (groupe)</h2>
-<form id="ntfyForm">
-<label class="wide">Serveur ntfy<input id="ntfyServer" value="https://ntfy.sh" required></label>
-<label class="wide">Topic secret partagé<input id="ntfyTopic" placeholder="ex: velo-atelier-9xK4mP2" required></label>
-<div class="acts wide">
-<button type="submit" class="main">Enregistrer</button>
-<button type="button" id="ntfyCopy">Copier l’alerte</button>
-<button type="button" id="ntfyReset">Réinitialiser anti-doublon</button>
-</div>
-</form>
-<p id="ntfyStatus" class="status" role="status"></p>
-</div>
 <ul id="nlist"></ul>
 </section>
 
@@ -124,8 +113,9 @@ nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent
 <div id="scan">
 <label>Ajouter depuis une photo de ticket de caisse<input id="photo" type="file" accept="image/*"></label>
 <p id="smsg" role="status"></p>
+<div id="scanList"></div>
 <div class="acts">
-<button type="button" id="applyScan" hidden>Remplir le formulaire</button>
+<button type="button" class="main" id="addScan" hidden>Ajouter à l’inventaire</button>
 <button type="button" id="undo" hidden>Annuler cet ajout</button>
 </div>
 </div>
@@ -134,6 +124,7 @@ nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent
 <label class="wide">Référence<input id="ref" maxlength="60" placeholder="RD-M5100"></label>
 <label>Catégorie<select id="cat"></select></label>
 <label>Sous-catégorie<select id="subcat"></select></label>
+<label class="wide">Sous-sous-catégorie<select id="subsub"></select></label>
 <label>État<select id="etat"><option>Neuf</option><option selected>Bon</option><option>Usé</option><option>À réparer</option></select></label>
 <label>Quantité<input id="qte" type="number" min="0" max="9999" value="1" required></label>
 <label class="wide">Note<input id="note" maxlength="200" placeholder="Taille, marque, boîte…"></label>
@@ -149,6 +140,7 @@ nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent
 <div id="cats" role="group" aria-label="Catégories"></div>
 <div>
 <div id="subcats" class="subbar" role="group" aria-label="Sous-catégories"></div>
+<div id="subsubs" class="subbar" role="group" aria-label="Sous-sous-catégories"></div>
 <ul id="list"></ul>
 </div>
 </div>
@@ -190,6 +182,12 @@ nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent
 <label>Nouvelle sous-catégorie<input id="newSub" required maxlength="40" placeholder="Ex: Patins"></label>
 <button type="submit" class="main wide">Ajouter la sous-catégorie</button>
 </form>
+<form id="detailForm" style="margin-top:14px">
+<label>Catégorie<select id="adminCat2"></select></label>
+<label>Sous-catégorie<select id="adminSubSel"></select></label>
+<label class="wide">Nouvelle sous-sous-catégorie<input id="newDetail" required maxlength="40" placeholder="Ex: 10 vitesses"></label>
+<button type="submit" class="main wide">Ajouter la sous-sous-catégorie</button>
+</form>
 <form id="passForm" style="margin-top:14px">
 <label>Nouveau mot de passe<input id="newPass" type="password" required minlength="4" maxlength="60" placeholder="Nouveau mot de passe"></label>
 <label>Confirmer<input id="newPass2" type="password" required minlength="4" maxlength="60" placeholder="Confirmer"></label>
@@ -199,6 +197,19 @@ nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent
 <button type="button" class="main" id="adminTestNotif">Tester la notification</button>
 <button type="button" id="lockAdmin">Verrouiller</button>
 </div>
+<div id="ntfyBox" style="padding:0;margin-top:20px">
+<h2>Alertes ntfy (groupe)</h2>
+<form id="ntfyForm">
+<label class="wide">Serveur ntfy<input id="ntfyServer" value="https://ntfy.sh" required></label>
+<label class="wide">Topic secret partagé<input id="ntfyTopic" placeholder="ex: velo-atelier-9xK4mP2" required></label>
+<div class="acts wide">
+<button type="submit" class="main">Enregistrer</button>
+<button type="button" id="ntfyCopy">Copier l’alerte</button>
+<button type="button" id="ntfyReset">Réinitialiser anti-doublon</button>
+</div>
+</form>
+<p id="ntfyStatus" class="status" role="status"></p>
+</div>
 <p id="adminMsg" class="status" role="status"></p>
 </section>
 </main>
@@ -206,22 +217,37 @@ nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent
 const $=id=>document.getElementById(id);
 const ADMIN_USER="admin",DEFAULT_PASS="1234",PASS_KEY="pieces-velo-admin-pass";
 const DEFAULT_TREE={
-  "Transmission":["Chaîne","Cassette","Dérailleur","Plateau","Manivelles","Commande"],
-  "Freins":["Disques","Plaquettes","Étriers","Leviers","Purge & durites"],
-  "Roues et pneus":["Pneus","Chambres à air","Jantes","Moyeux","Rayons","Tubeless"],
-  "Poste de pilotage":["Cintre","Potence","Poignées","Jeu de direction"],
-  "Selle et tige":["Selle","Tige de selle","Collier"],
-  "Cadre et fourche":["Fourche","Amortisseur","Patte de dérailleur","Roulements"],
-  "Pédales":["Plates","Automatiques","Cales"],
-  "Visserie":["Axes","Vis","Entretoises","Câbles & gaines"],
-  "Autre":["Divers"]
+  "Transmission":["Chaîne","Cassette","Dérailleur","Plateau","Manivelles","Commande","Pédalier","Boîtier de pédalier","Pignons et roue libre","Galets"],
+  "Freins":["Disques","Plaquettes","Étriers","Leviers","Purge & durites","Patins","Freins complets","Adaptateurs"],
+  "Roues et pneus":["Pneus","Chambres à air","Jantes","Moyeux","Rayons","Tubeless","Roues complètes","Fond de jante","Valves","Axes et serrages rapides"],
+  "Poste de pilotage":["Cintre","Potence","Poignées","Jeu de direction","Ruban de cintre","Embouts de guidon","Prolongateurs"],
+  "Selle et tige":["Selle","Tige de selle","Collier","Tige télescopique","Chariot de selle"],
+  "Cadre et fourche":["Fourche","Amortisseur","Patte de dérailleur","Roulements","Cadre","Joints et entretien fourche"],
+  "Pédales":["Plates","Automatiques","Cales","Axes de pédales"],
+  "Visserie":["Axes","Vis","Entretoises","Câbles & gaines","Écrous"],
+  "Autre":["Divers","Accessoires","Produits d'entretien"]
 };
+const mergeTree=saved=>{const t=structuredClone(DEFAULT_TREE);for(const [c,l] of Object.entries(saved||{}))t[c]=[...new Set([...(t[c]||[]),...l])];return t};
 const TREE_KEY="pieces-velo-tree";
 let TREE=loadTree(),adminUnlocked=false,cfgDoc=null,adminDoc=null;
 
+const DET_KEY="pieces-velo-details";
+let DETAILS={},fss="";
+try{DETAILS=JSON.parse(localStorage.getItem(DET_KEY))||{}}catch{}
+const detKey=(c,sc)=>c+" › "+sc;
+function fillDetails(){
+  const cur=$("subsub").value,list=DETAILS[detKey($("cat").value,$("subcat").value)]||[];
+  $("subsub").replaceChildren(new Option("Aucune",""),...list.map(x=>new Option(x)));
+  if(list.includes(cur))$("subsub").value=cur;
+}
+function fillAdminSubs(){
+  const cur=$("adminSubSel").value,list=TREE[$("adminCat2").value]||[];
+  $("adminSubSel").replaceChildren(...list.map(x=>new Option(x)));
+  if(list.includes(cur))$("adminSubSel").value=cur;
+}
 function getAdminPass(){try{return localStorage.getItem(PASS_KEY)||DEFAULT_PASS}catch{return DEFAULT_PASS}}
 function setAdminPass(p){try{localStorage.setItem(PASS_KEY,p)}catch{}if(adminDoc)adminDoc.set({pass:p},{merge:true}).catch(()=>{})}
-function loadTree(){try{const raw=JSON.parse(localStorage.getItem(TREE_KEY));if(raw&&typeof raw==="object"&&Object.keys(raw).length)return raw}catch{}return structuredClone(DEFAULT_TREE)}
+function loadTree(){try{const raw=JSON.parse(localStorage.getItem(TREE_KEY));if(raw&&typeof raw==="object"&&Object.keys(raw).length)return mergeTree(raw)}catch{}return structuredClone(DEFAULT_TREE)}
 function saveTree(){try{localStorage.setItem(TREE_KEY,JSON.stringify(TREE))}catch{}if(cfgDoc)cfgDoc.set({tree:TREE},{merge:true}).catch(()=>{})}
 
 function rebuildCategorySelects(){
@@ -234,6 +260,10 @@ function rebuildCategorySelects(){
   if(TREE[curAdmin])$("adminCatSel").value=curAdmin;
   fillSubcats($("subcat"),$("cat").value,false);
   fillSubcats($("fsub"),$("fcat").value,true);
+  const c2=$("adminCat2").value;
+  $("adminCat2").replaceChildren(...Object.keys(TREE).map(c=>new Option(c)));
+  if(TREE[c2])$("adminCat2").value=c2;
+  fillAdminSubs();fillDetails();
 }
 function fillSubcats(selectEl,cat,includeAll=false){
   const cur=selectEl.value;
@@ -242,7 +272,18 @@ function fillSubcats(selectEl,cat,includeAll=false){
   if([...selectEl.options].some(o=>o.value===cur))selectEl.value=cur;
 }
 rebuildCategorySelects();
-$("cat").onchange=()=>fillSubcats($("subcat"),$("cat").value,false);
+$("cat").onchange=()=>{fillSubcats($("subcat"),$("cat").value,false);fillDetails()};
+$("subcat").onchange=fillDetails;$("adminCat2").onchange=fillAdminSubs;
+$("detailForm").onsubmit=e=>{
+  e.preventDefault();
+  const c=$("adminCat2").value,sc=$("adminSubSel").value,d=$("newDetail").value.trim();
+  if(!c||!sc||!d)return;
+  const k=detKey(c,sc);DETAILS[k]=[...new Set([...(DETAILS[k]||[]),d])];
+  try{localStorage.setItem(DET_KEY,JSON.stringify(DETAILS))}catch{}
+  if(cfgDoc)cfgDoc.set({details:DETAILS},{merge:true}).catch(()=>{});
+  fillDetails();render();$("newDetail").value="";
+  $("adminMsg").textContent=`« ${d} » ajouté dans ${k}.`;
+};
 
 const SHOPS=[["Alltricks","alltricks.fr"],["Decathlon","decathlon.fr"],["Bike24","bike24.fr"],["Bike-Discount","bike-discount.de"],["Amazon","amazon.fr"]];
 for(const [n] of SHOPS)$("mags").append(new Option(n));
@@ -251,7 +292,7 @@ const KEY="pieces-velo",VKEY="velos-atelier",OKEY="outils-atelier",NTFY_KEY="ntf
 let items={},velos={},outils={};
 let editing=null,asking=null,vask=null,oask=null;
 let col=null,vcol=null,ocol=null,ready=false;
-let confirmTimer=null,lastAddedId=null,detectedScan=null;
+let confirmTimer=null,lastAdded=[],detected=[];
 
 const say=t=>$("msg").textContent=t;
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -308,25 +349,85 @@ $("adminTestNotif").onclick=async()=>{
   $("adminMsg").textContent=ok?"test notification envoyée.":"Échec de l’envoi (vérifiez le topic ou un éventuel blocage navigateur).";
 };
 
+const REGLES=[
+  [/chambre/,"Roues et pneus","Chambres à air"],[/pneu/,"Roues et pneus","Pneus"],[/jante/,"Roues et pneus","Jantes"],[/roue libre/,"Transmission","Pignons et roue libre"],[/roue/,"Roues et pneus","Roues complètes"],
+  [/jeu de direction/,"Poste de pilotage","Jeu de direction"],[/poign/,"Poste de pilotage","Poignées"],[/potence/,"Poste de pilotage","Potence"],[/cintre|guidon/,"Poste de pilotage","Cintre"],
+  [/p[ée]dalier/,"Transmission","Pédalier"],[/p[ée]dale/,"Pédales","Plates"],[/plaquette/,"Freins","Plaquettes"],[/patin/,"Freins","Patins"],[/disque/,"Freins","Disques"],[/frein/,"Freins","Freins complets"],
+  [/cha[iî]ne/,"Transmission","Chaîne"],[/cassette/,"Transmission","Cassette"],[/d[ée]railleur/,"Transmission","Dérailleur"],[/c[âa]ble|gaine/,"Visserie","Câbles & gaines"],
+  [/tige de selle/,"Selle et tige","Tige de selle"],[/selle/,"Selle et tige","Selle"],[/fourche/,"Cadre et fourche","Fourche"]
+];
+function classer(nom){const n=nom.toLowerCase(),r=REGLES.find(x=>x[0].test(n));return r?{cat:r[1],subcat:r[2]}:{cat:"Autre",subcat:"Divers"}}
+function lireTicket(text){
+  const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out=[];
+  const prix=/\d+[.,]\s?\d{2}\s*(€|eur)/i,ignore=/^(couleur|taille|disponible|total|sous-total|tva|livraison|remise|carte|esp[èe]ces|rendu|merci)\b|decathlon\.fr/i;
+  let bloc=[];
+  for(const l of lines){
+    const q=l.match(/(?:quantit[ée]|qt[ée])\s*[:.]?\s*(\d{1,3})/i);
+    if(q){
+      const debut=bloc.map(x=>x.includes("|")).lastIndexOf(true);
+      const nom=(debut>=0?bloc.slice(debut):bloc.slice(-3)).join(" ").replace(/^[^|]{0,6}(?=[A-ZÀ-Ü][\wÀ-ÿ-]+ \|)/,"").replace(/\s*\|\s*/," ").replace(/\s+/g," ").trim();
+      if(nom.length>3)out.push({nom:nom.slice(0,80),qte:Math.max(1,+q[1])});
+      bloc=[];
+    }else if(prix.test(l))bloc=[];
+    else if(!ignore.test(l))bloc.push(l);
+  }
+  if(out.length)return out;
+  for(const l of lines){
+    if(!prix.test(l)||ignore.test(l))continue;
+    let nom=l.replace(/-?\d+[.,]\s?\d{2}\s*(€|eur)?.*$/i,"").trim(),qte=1;
+    const m=nom.match(/^(\d{1,2})\s*[x×*]?\s+/i);
+    if(m){qte=+m[1]||1;nom=nom.slice(m[0].length)}
+    if(/[a-zà-ÿ]{3}/i.test(nom))out.push({nom:nom.slice(0,80),qte});
+  }
+  return out;
+}
+function montrerScan(){
+  $("scanList").replaceChildren(...detected.map(d=>{
+    const row=el("div",null,"prix"),ok=el("input"),nom=el("input"),qt=el("input");
+    ok.type="checkbox";ok.checked=true;ok.setAttribute("aria-label","Garder");ok.onchange=()=>d.ignore=!ok.checked;
+    nom.value=d.nom;nom.maxLength=80;nom.style.flex="1";nom.setAttribute("aria-label","Nom");nom.oninput=()=>d.nom=nom.value;
+    qt.type="number";qt.min=1;qt.value=d.qte;qt.style.width="4.5em";qt.setAttribute("aria-label","Quantité");qt.oninput=()=>d.qte=+qt.value;
+    row.append(ok,nom,qt);return row;
+  }));
+  $("addScan").hidden=!detected.length;
+}
 $("photo").onchange=async e=>{
   const file=e.target.files?.[0];
   if(!file)return;
-  $("applyScan").hidden=true;
-  if(!window.Tesseract){$("smsg").textContent="OCR indisponible hors ligne : remplissez la référence à la main.";return}
-  $("smsg").textContent="Lecture du ticket en cours…";
+  detected=[];montrerScan();
+  if(!window.Tesseract){$("smsg").textContent="Lecture indisponible : vérifiez votre connexion.";return}
+  $("smsg").textContent="Lecture en cours, ça peut prendre une minute…";
   try{
     const {data:{text}}=await Tesseract.recognize(file,"fra+eng");
-    const refMatch=text.match(/\b[A-Z]{2,4}[-_ ]?[A-Z0-9]{3,8}\b/);
-    const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-    detectedScan={ref:refMatch?refMatch[0].replace(/\s+/g,"-"):"",nom:(lines.find(l=>l.length>4&&!/total|tva|eur|€/i.test(l))||"").slice(0,80)};
-    $("smsg").textContent=detectedScan.ref||detectedScan.nom?`Détecté : ${detectedScan.nom||"?"} (${detectedScan.ref||"sans réf."})`:"Aucune référence claire détectée.";
-    $("applyScan").hidden=false;
+    detected=lireTicket(text);montrerScan();
+    $("smsg").textContent=detected.length?detected.length+" article(s) lu(s). Vérifiez puis ajoutez.":"Aucun article reconnu. Essayez une capture plus nette.";
   }catch{$("smsg").textContent="Impossible de lire cette image."}
+  e.target.value="";
 };
-$("applyScan").onclick=()=>{if(!detectedScan)return;if(detectedScan.nom)$("nom").value=detectedScan.nom;if(detectedScan.ref)$("ref").value=detectedScan.ref;$("nom").focus()};
-$("undo").onclick=async()=>{if(!lastAddedId)return;const id=lastAddedId;lastAddedId=null;$("undo").hidden=true;await del(id)};
+$("addScan").onclick=async()=>{
+  if(!ready)return;
+  const choisis=detected.filter(d=>!d.ignore&&d.nom.trim());
+  detected=[];montrerScan();lastAdded=[];
+  for(const d of choisis){
+    const nom=d.nom.trim(),qte=Math.max(1,Math.round(d.qte)||1);
+    const found=Object.entries(items).find(([,p])=>p.nom.toLowerCase()===nom.toLowerCase());
+    const id=found?found[0]:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    lastAdded.push({id,qte,neuf:!found});
+    await put(id,found?{...found[1],qte:(+found[1].qte||0)+qte}:{nom,ref:"",...classer(nom),etat:"Neuf",qte,note:""});
+  }
+  $("smsg").textContent=choisis.length+" article(s) ajouté(s).";$("undo").hidden=!lastAdded.length;
+};
+$("undo").onclick=async()=>{
+  $("undo").hidden=true;
+  for(const a of lastAdded.splice(0).reverse()){
+    const p=items[a.id];if(!p)continue;
+    if(a.neuf)await del(a.id);else await put(a.id,{...p,qte:Math.max(0,p.qte-a.qte)});
+  }
+  $("smsg").textContent="Ajout annulé.";
+};
 
-function getNtfyCfg(){const cfg=loadLocal(NTFY_KEY);return{server:(cfg.server||"https://ntfy.sh").replace(/\/+$/,""),topic:(cfg.topic||"").trim()}}
+const NTFY_SERVER="https://hello-world.oscar-bernard-perso.workers.dev",NTFY_TOPIC="Lesveqlooacdemaine";
+function getNtfyCfg(){const cfg=loadLocal(NTFY_KEY);return{server:(cfg.server||NTFY_SERVER).replace(/\/+$/,""),topic:(cfg.topic||NTFY_TOPIC).trim()}}
 function initNtfyUI(){const cfg=getNtfyCfg();$("ntfyServer").value=cfg.server;$("ntfyTopic").value=cfg.topic}
 initNtfyUI();
 async function sendNtfy(title,body){const {server,topic}=getNtfyCfg();if(!topic)return false;try{const res=await fetch(`${server}/${encodeURIComponent(topic)}`,{method:"POST",headers:{"Title":title,"Priority":"high","Tags":"bike,warning"},body});return res.ok}catch{return false}}
@@ -362,24 +463,29 @@ function sidebar(){
   const curSub=$("fsub").value;
   $("subcats").replaceChildren(...[["Toutes",""],...subList.map(s=>[s,s])].map(([label,val])=>{const n=val?inCat.filter(p=>p.subcat===val).length:inCat.length;const b=el("button",`${label} (${n})`);b.type="button";b.setAttribute("aria-pressed",val===curSub);b.onclick=()=>{$("fsub").value=val;render()};return b}));
 }
+function detailbar(){
+  const c=$("fcat").value,sc=$("fsub").value,list=c&&sc?DETAILS[detKey(c,sc)]||[]:[];
+  if(!list.includes(fss))fss="";
+  $("subsubs").replaceChildren(...(list.length?["",...list]:[]).map(v=>{const b=el("button",v||"Tout");b.type="button";b.setAttribute("aria-pressed",v===fss);b.onclick=()=>{fss=v;render()};return b}));
+}
 function render(){
-  if(!ready)return;choices();sidebar();
+  if(!ready)return;choices();sidebar();detailbar();vrender();
   const all=Object.entries(items),q=$("q").value.toLowerCase(),fc=$("fcat").value,fs=$("fsub").value;
   const n=all.reduce((s,[,p])=>s+(+p.qte||0),0);
   $("total").textContent=all.length?`${all.length} référence${all.length>1?"s":""}, ${n} pièce${n>1?"s":""} en stock`:"Ajoutez votre première pièce ci-dessous.";
   const out=Object.values(items).filter(p=>+p.qte===0);
   $("alert").textContent=out.length?"Rupture de stock : "+out.map(p=>p.nom).join(", "):"";
-  const shown=all.filter(([,p])=>(!fc||p.cat===fc)&&(!fs||p.subcat===fs)&&`${p.nom} ${p.ref||""} ${p.note||""} ${p.cat||""} ${p.subcat||""}`.toLowerCase().includes(q)).sort((a,b)=>String(a[1].nom).localeCompare(String(b[1].nom),"fr"));
+  const shown=all.filter(([,p])=>(!fc||p.cat===fc)&&(!fs||p.subcat===fs)&&(!fss||p.subsub===fss)&&`${p.nom} ${p.ref||""} ${p.note||""} ${p.cat||""} ${p.subcat||""} ${p.subsub||""}`.toLowerCase().includes(q)).sort((a,b)=>String(a[1].nom).localeCompare(String(b[1].nom),"fr"));
   $("list").replaceChildren(...shown.map(([id,p])=>{
     const li=el("li"),top=el("div",null,"top"),acts=el("div",null,"acts");
     top.append(el("strong",p.nom),el("span","× "+(+p.qte||0),"qty"));
     const btn=(t,fn,cls,label)=>{const b=el("button",t,cls);b.type="button";if(label)b.setAttribute("aria-label",label);b.onclick=fn;acts.append(b)};
     btn("−",()=>put(id,{...p,qte:Math.max(0,(+p.qte||0)-1)}),"","Retirer une unité");
     btn("+",()=>put(id,{...p,qte:(+p.qte||0)+1}),"","Ajouter une unité");
-    btn("Modifier",()=>{editing=id;for(const k of ["nom","ref","cat","etat","qte","note"])$(k).value=p[k]??"";fillSubcats($("subcat"),$("cat").value,false);$("subcat").value=p.subcat||"";setTab("inv");$("save").textContent="Enregistrer";$("cancel").hidden=false;$("f").scrollIntoView()});
+    btn("Modifier",()=>{editing=id;for(const k of ["nom","ref","cat","etat","qte","note"])$(k).value=p[k]??"";fillSubcats($("subcat"),$("cat").value,false);$("subcat").value=p.subcat||"";fillDetails();$("subsub").value=p.subsub||"";setTab("inv");$("save").textContent="Enregistrer";$("cancel").hidden=false;$("f").scrollIntoView()});
     btn(asking===id?"Confirmer la suppression":"Supprimer",()=>{if(asking===id)del(id);else{armConfirm(v=>asking=v,id);render()}},"danger");
     btn("Comparer les prix",()=>{$("cp").value=id;compare();$("comp").scrollIntoView()});
-    const catLabel=[p.cat,p.subcat].filter(Boolean).join(" › ");
+    const catLabel=[p.cat,p.subcat,p.subsub].filter(Boolean).join(" › ");
     li.append(top,el("p",[p.ref&&"Réf. "+p.ref,catLabel,p.etat,p.note].filter(Boolean).join(", ")),acts);
     return li;
   }));
@@ -390,7 +496,7 @@ $("tabInv").onclick=()=>setTab("inv");$("tabNot").onclick=()=>setTab("notif");$(
 
 function manques(){
   const besoin={};
-  for(const v of Object.values(velos)){if(v.statut==="Terminé")continue;for(const x of v.pieces||[]){const nom=typeof x==="string"?x:x.nom,k=nom.trim().toLowerCase();besoin[k]??={nom,qte:0};besoin[k].qte+=typeof x==="string"?1:(+x.qte||1)}}
+  for(const v of Object.values(velos)){if(["Terminé","À vendre","Vendu"].includes(v.statut))continue;for(const x of v.pieces||[]){const nom=typeof x==="string"?x:x.nom,k=nom.trim().toLowerCase();besoin[k]??={nom,qte:0};besoin[k].qte+=typeof x==="string"?1:(+x.qte||1)}}
   return Object.entries(besoin).map(([k,b])=>{const stock=Object.values(items).filter(p=>p.nom.trim().toLowerCase()===k).reduce((s,p)=>s+(+p.qte||0),0);return {...b,stock,plus:b.qte-stock}}).filter(m=>m.plus>0);
 }
 function notify(){
@@ -403,26 +509,28 @@ function notify(){
 }
 async function put(id,p){items[id]=p;saveLocal(KEY,items);render();notify();syncNtfyAlerts();if(!col)return;try{await col.doc(id).set(p);say("")}catch{say("Pièce gardée en local (sync Firestore impossible).")}}
 async function del(id){delete items[id];asking=null;if(editing===id)reset();saveLocal(KEY,items);render();notify();syncNtfyAlerts();if(!col)return;try{await col.doc(id).delete();say("")}catch{say("Suppression gardée en local (sync Firestore impossible).")}}
-function reset(){editing=null;$("f").reset();fillSubcats($("subcat"),$("cat").value,false);$("save").textContent="Ajouter la pièce";$("cancel").hidden=true}
+function reset(){editing=null;$("f").reset();fillSubcats($("subcat"),$("cat").value,false);fillDetails();$("save").textContent="Ajouter la pièce";$("cancel").hidden=true}
 $("cancel").onclick=reset;
 $("f").onsubmit=e=>{
   e.preventDefault();if(!ready||!$("nom").value.trim())return;
   const isNew=!editing,id=editing||"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  put(id,{...items[id],nom:$("nom").value.trim(),ref:$("ref").value.trim(),cat:$("cat").value,subcat:$("subcat").value,etat:$("etat").value,qte:Math.max(0,+$("qte").value||0),note:$("note").value.trim()});
-  if(isNew){lastAddedId=id;$("undo").hidden=false}
+  put(id,{...items[id],nom:$("nom").value.trim(),ref:$("ref").value.trim(),cat:$("cat").value,subcat:$("subcat").value,subsub:$("subsub").value,etat:$("etat").value,qte:Math.max(0,+$("qte").value||0),note:$("note").value.trim()});
+  if(isNew){lastAdded=[{id,qte:0,neuf:true}];$("undo").hidden=false}
   reset();
 };
 $("q").oninput=render;$("fcat").onchange=()=>{fillSubcats($("fsub"),$("fcat").value,true);render()};$("fsub").onchange=render;
 
-const ETATS=["À réparer","En cours de réparation","Terminé"];
+const ETATS=["À réparer","En cours de réparation","À vendre","Vendu"];
+const ouverts=new Set();
+const statutDe=v=>v.statut==="Terminé"?"Vendu":v.statut;
 function vrender(){
   notify();$("stock").replaceChildren(...Object.values(items).map(p=>new Option(p.nom)));$("vadd").disabled=false;
   const names=[...new Set(Object.values(items).map(p=>p.nom))].sort((a,b)=>a.localeCompare(b,"fr"));
   $("vlist").replaceChildren(...ETATS.flatMap(st=>{
-    const rows=Object.entries(velos).filter(([,v])=>v.statut===st),ul=el("ul");
+    const rows=Object.entries(velos).filter(([,v])=>statutDe(v)===st),ul=el("ul");
     ul.append(...rows.map(([id,v])=>{
       const li=el("li"),acts=el("div",null,"acts"),sel=el("select"),b=el("button",vask===id?"Confirmer la suppression":"Supprimer","danger");
-      for(const s of ETATS)sel.add(new Option(s));sel.value=v.statut;sel.setAttribute("aria-label","Avancement");sel.onchange=()=>vput(id,{...v,statut:sel.value});
+      for(const s of ETATS)sel.add(new Option(s));sel.value=statutDe(v);sel.setAttribute("aria-label","Avancement");sel.onchange=()=>vput(id,{...v,statut:sel.value});
       b.type="button";b.onclick=()=>{if(vask===id)vdel(id);else{armConfirm(x=>vask=x,id);vrender()}};
       const pl=el("div"),add=el("form"),inp=el("select"),ok=el("button","Ajouter");
       for(const [i,x] of (v.pieces||[]).entries()){const row=el("div",null,"prix"),rm=el("button","Retirer","danger");rm.type="button";rm.onclick=()=>vput(id,{...velos[id],pieces:velos[id].pieces.filter((_,j)=>j!==i)});row.append(el("span",typeof x==="string"?"1 × "+x:x.qte+" × "+x.nom),rm);pl.append(row)}
@@ -432,7 +540,10 @@ function vrender(){
       add.onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;const cur=[...(velos[id].pieces||[])];const idx=cur.findIndex(x=>(typeof x==="string"?x:x.nom).toLowerCase()===t.toLowerCase());if(idx>=0){const prev=cur[idx];cur[idx]={nom:t,qte:(typeof prev==="string"?1:+prev.qte||1)+(+qt.value||1)}}else cur.push({nom:t,qte:+qt.value||1});vput(id,{...velos[id],pieces:cur})};
       acts.append(sel,b);li.append(el("strong",v.nom),el("p",v.note||""),pl,add,acts);return li;
     }));
-    return [el("h2",st+" ("+rows.length+")"),ul];
+    const bloc=el("details",null,"groupe"),titre=el("summary",st+" ("+rows.length+")");
+    bloc.open=ouverts.has(st);titre.onclick=()=>{ouverts.has(st)?ouverts.delete(st):ouverts.add(st)};
+    ul.style.marginTop="10px";bloc.append(titre,rows.length?ul:el("p","Aucun vélo ici."));
+    return [bloc];
   }));
 }
 async function vput(id,v){velos[id]=v;saveLocal(VKEY,velos);vrender();syncNtfyAlerts();if(!vcol)return;try{await vcol.doc(id).set(v);say("")}catch{say("Vélo gardé en local (sync Firestore impossible).")}}
@@ -461,7 +572,7 @@ function start(){ready=true;$("save").disabled=false;render();notify();syncNtfyA
   if(db){
     col=db.collection("pieces");vcol=db.collection("velos");ocol=db.collection("outils");
     cfgDoc=db.collection("config").doc("categories");adminDoc=db.collection("config").doc("admin");
-    cfgDoc.onSnapshot(d=>{if(d.exists&&d.data()?.tree){TREE=d.data().tree;saveLocal(TREE_KEY,TREE);rebuildCategorySelects();render()}},()=>{});
+    cfgDoc.onSnapshot(d=>{if(d.exists&&d.data()?.details){DETAILS=d.data().details;saveLocal(DET_KEY,DETAILS);fillDetails();render()}if(d.exists&&d.data()?.tree){TREE=mergeTree(d.data().tree);saveLocal(TREE_KEY,TREE);rebuildCategorySelects();render()}},()=>{});
     adminDoc.onSnapshot(d=>{if(d.exists&&d.data()?.pass){try{localStorage.setItem(PASS_KEY,d.data().pass)}catch{}}},()=>{});
     ocol.onSnapshot(s=>{outils={};s.docs.forEach(d=>outils[d.id]={...d.data()});saveLocal(OKEY,outils);orender()},()=>{outils=loadLocal(OKEY);orender();say("Outils : mode local.")});
     vcol.onSnapshot(s=>{velos={};s.docs.forEach(d=>velos[d.id]={...d.data()});saveLocal(VKEY,velos);vrender()},()=>{velos=loadLocal(VKEY);vrender();say("Atelier : mode local.")});
